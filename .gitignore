@@ -1,0 +1,17 @@
+##############
+
+explanatory.md
+record.md
+CLAUDE.md
+
+###############
+learning_node/
+**/.DS_Store
+.claude/
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+coverage/

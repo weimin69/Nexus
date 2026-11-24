@@ -1,0 +1,34 @@
+import { buildApp } from './app.js'
+
+const app = buildApp()
+
+async function main(): Promise<void> {
+  try {
+    await app.listen({port : 3000})
+  } catch (error) {
+    app.log.error(error)
+
+    process.exit(1)//退出码0代表正常退出 非0代表异常退出
+  }
+}
+
+function registerShutdown(signal: NodeJS.Signals): void {
+  process.once(signal, async () => {
+    app.log.info(`received ${signal}, shutting down`)
+
+    try {
+      await app.close() // 1 不再接收新的链接 2 等请求处理完毕 然后把内部的所有的插件链接释放 返回promise
+
+    } catch (error) {
+      app.log.error(error)
+      process.exit(1)
+    }
+
+    process.exit(0)
+  })
+}
+
+registerShutdown('SIGINT') // ctrl + c
+registerShutdown('SIGTERM')// docker kill
+
+await main()
