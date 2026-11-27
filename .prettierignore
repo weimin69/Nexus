@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+.claude/
+pnpm-lock.yaml
+explanatory.md
+record.md
+CLAUDE.md
+learning_node/
