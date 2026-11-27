@@ -1,6 +1,9 @@
 import { buildApp } from './app.js'
 import { env } from './config/env.js'
-const app = buildApp()
+import { createFakeLlmClient } from './llm/fake.js'
+
+const llm = createFakeLlmClient()
+const app = buildApp(llm)
 
 async function main(): Promise<void> {
   try {

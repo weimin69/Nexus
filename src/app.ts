@@ -2,6 +2,20 @@ import Fastify, { type FastifyInstance } from 'fastify'
 import { env } from './config/env.js'
 import { randomUUID } from 'node:crypto'
 import type { IncomingMessage } from 'node:http'
+import { z } from 'zod'
+import type { LlmClient } from './llm/client.js'
+
+const chatRequestSchema = z.object({
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string().min(1).max(8000),
+      }),
+    )
+    .min(1)
+    .max(50),
+})
 
 const requestIdPattern = /^[A-Za-z0-9_-]{8,64}$/
 
@@ -63,7 +77,7 @@ function statusToCode(statusCode: number): string {
 }
 
 //返回fastify Instance的实例
-export function buildApp(): FastifyInstance {
+export function buildApp(llm: LlmClient): FastifyInstance {
   //内部用的是Pino
   const app = Fastify({
     requestIdHeader: false,
@@ -116,6 +130,30 @@ export function buildApp(): FastifyInstance {
   //console.log(app.printRoutes()) //打印路由
 
   app.get('/readyz', () => ({ status: 'ok' }))
+
+  app.post('/api/v1/chat', async (request, reply) => {
+    const parsed = chatRequestSchema.safeParse(request.body)
+
+    if (!parsed.success) {
+      const message = parsed.error.issues
+        .map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+        .join('; ')
+
+      reply.code(400)
+      return {
+        code: 'BAD_REQUEST',
+        message,
+        request_id: request.id,
+      }
+    }
+
+    const output = await llm.generate({ messages: parsed.data.messages })
+
+    return {
+      content: output.content,
+      request_id: request.id,
+    }
+  })
 
   return app
 }
