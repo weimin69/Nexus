@@ -110,9 +110,12 @@ export function buildApp(): FastifyInstance {
     reply.code(statusCode).send(body)
   })
 
+  //  /healthz表示进程存在 readyz 表示可以接收流量
   app.get('/healthz', () => ({ status: 'ok' })) // 绑定路径 + 函数体 函数的返回体会自动的结构化
 
   //console.log(app.printRoutes()) //打印路由
+
+  app.get('/readyz', () => ({ status: 'ok' }))
 
   return app
 }
