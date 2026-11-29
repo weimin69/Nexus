@@ -29,6 +29,7 @@ type ErrorResponse = {
 function genReqId(request: IncomingMessage): string {
   const incoming = request.headers['x-request-id']
   if (typeof incoming === 'string' && requestIdPattern.test(incoming)) {
+    //对于已经存在的request就直接返回已经构建好的id ， 不存在就返回新的id
     return incoming
   }
   return randomUUID()

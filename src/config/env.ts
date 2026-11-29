@@ -17,6 +17,9 @@ const envSchema = z.object({
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace'])
     .default('info'),
+  LLM_BASE_URL: z.url().optional(),
+  LLM_API_KEY: z.string().trim().min(1).optional(),
+  LLM_MODEL: z.string().min(1).optional(),
 })
 
 const result = envSchema.safeParse(process.env)
