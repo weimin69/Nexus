@@ -1,8 +1,18 @@
 import { buildApp } from './app.js'
 import { env } from './config/env.js'
 import { createFakeLlmClient } from './llm/fake.js'
+import { createOpenAiCompatibleClient } from './llm/openai-compatible.js'
 
-const llm = createFakeLlmClient()
+const { LLM_BASE_URL, LLM_API_KEY, LLM_MODEL } = env
+
+const llm =
+  LLM_BASE_URL && LLM_API_KEY && LLM_MODEL
+    ? createOpenAiCompatibleClient({
+        baseUrl: LLM_BASE_URL,
+        apiKey: LLM_API_KEY,
+        model: LLM_MODEL,
+      })
+    : createFakeLlmClient()
 const app = buildApp(llm)
 
 async function main(): Promise<void> {
